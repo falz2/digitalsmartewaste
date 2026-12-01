@@ -22,7 +22,7 @@ class DemoWorkflowTest extends TestCase
         $this->actingAs($user)
             ->get(route('reports.create'))
             ->assertOk()
-            ->assertSee('New Report');
+            ->assertSee('New community report');
 
         $this->actingAs($user)
             ->post(route('reports.store'), [
@@ -66,7 +66,11 @@ class DemoWorkflowTest extends TestCase
         $this->actingAs($user)
             ->get(route('iot.simulate'))
             ->assertOk()
-            ->assertSee('Live Bin Feed');
+            ->assertSee('Live fill-level feed')
+            ->assertSee('Simulated hours per step')
+            ->assertSee('Advance time once')
+            ->assertSee('Start live mode')
+            ->assertSee('Fill rate (% / day)');
 
         $this->actingAs($user)
             ->postJson(route('iot.reset'))
@@ -261,21 +265,21 @@ class DemoWorkflowTest extends TestCase
         $this->actingAs($resident)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Your neighbourhood service')
-            ->assertSee('Collection alerts')
+            ->assertSee('My neighbourhood service')
+            ->assertSee('Neighbourhood collection alerts')
             ->assertDontSee('KCCA');
         $this->actingAs($resident)
             ->get(route('reports.index'))
             ->assertOk()
             ->assertSee('Damaged bin')
-            ->assertDontSee('Illegal dumping');
+            ->assertDontSee('Other account report');
         $this->actingAs($resident)->get(route('bins.index'))->assertForbidden();
         $this->actingAs($resident)->get(route('reports.show', $otherReport))->assertForbidden();
 
         $this->actingAs($collector)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Assigned pickups')
+            ->assertSee('Field pickup workspace')
             ->assertSee($bin->bin_code)
             ->assertDontSee($otherBin->bin_code);
         $this->actingAs($collector)
@@ -289,7 +293,7 @@ class DemoWorkflowTest extends TestCase
         $this->actingAs($admin)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Kampala operations')
+            ->assertSee('Kampala waste operations')
             ->assertSee('Priority route')
             ->assertSee('Nearest-neighbour sequence');
         $this->actingAs($admin)->get(route('reports.show', $residentReport))->assertOk();

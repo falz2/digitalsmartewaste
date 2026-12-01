@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Edit Bin')
+@section('title', __('features.edit_smart_bin'))
 
 @section('content')
 

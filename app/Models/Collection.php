@@ -11,12 +11,14 @@ class Collection extends Model
 
     protected $fillable = [
         'bin_id', 'truck_id', 'collector_id',
-        'collected_at', 'scheduled_at', 'status', 'notes'
+        'collected_at', 'scheduled_at', 'status', 'notes',
+        'proof_token', 'proof_verified_at',
     ];
 
     protected $casts = [
         'collected_at' => 'datetime',
         'scheduled_at' => 'datetime',
+        'proof_verified_at' => 'datetime',
     ];
 
     public function bin()

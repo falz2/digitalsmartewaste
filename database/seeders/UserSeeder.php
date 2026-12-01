@@ -10,29 +10,28 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
-            'name' => 'Admin KCCA',
-            'email' => 'admin@smartwaste.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-            'phone' => '0700000001',
-        ]);
+        $this->seedAccount('admin@smartwaste.com', 'KCCA Operations Administrator', 'admin', '0700000001');
+        $this->seedAccount('collector@smartwaste.com', 'Kampala Collection Officer', 'collector', '0700000002');
+        $this->seedAccount('resident@smartwaste.com', 'Central Kampala Resident', 'resident', '0700000003', 'Kampala Central');
+    }
 
-        User::create([
-            'name' => 'John Collector',
-            'email' => 'collector@smartwaste.com',
-            'password' => Hash::make('password'),
-            'role' => 'collector',
-            'phone' => '0700000002',
-        ]);
+    private function seedAccount(string $email, string $name, string $role, string $phone, ?string $address = null): void
+    {
+        $user = User::firstOrNew(['email' => $email]);
+        $isNew = ! $user->exists;
 
-        User::create([
-            'name' => 'Jane Resident',
-            'email' => 'resident@smartwaste.com',
-            'password' => Hash::make('password'),
-            'role' => 'resident',
-            'phone' => '0700000003',
-            'address' => 'Kampala Central',
-        ]);
+        $user->name = $name;
+        $user->role = $role;
+        $user->phone = $phone;
+
+        if ($address !== null) {
+            $user->address = $address;
+        }
+
+        if ($isNew) {
+            $user->password = Hash::make('password');
+        }
+
+        $user->save();
     }
 }

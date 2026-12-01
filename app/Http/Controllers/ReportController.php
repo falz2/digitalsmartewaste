@@ -2,26 +2,46 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bin;
 use App\Models\Report;
 use App\Models\ReportComment;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'status' => 'nullable|in:pending,in_progress,resolved',
+            'type' => 'nullable|in:full_bin,missed_collection,illegal_dumping,damaged_bin',
+            'source' => 'nullable|in:web,sms,ussd',
+        ]);
         $query = Report::with('user', 'bin')->latest();
-        if (! request()->user()->isAdmin()) {
-            $query->where('user_id', request()->user()->id);
+        if (! $request->user()->isAdmin()) {
+            $query->where('user_id', $request->user()->id);
+        }
+        if (! empty($filters['q'])) {
+            $query->where(fn ($reports) => $reports
+                ->where('description', 'like', '%'.$filters['q'].'%')
+                ->orWhere('type', 'like', '%'.$filters['q'].'%')
+                ->orWhere('reporter_phone', 'like', '%'.$filters['q'].'%'));
+        }
+        foreach (['status', 'type', 'source'] as $filter) {
+            if (! empty($filters[$filter])) {
+                $query->where($filter, $filters[$filter]);
+            }
         }
 
-        $reports = $query->paginate(10);
+        $reports = $query->paginate(10)->withQueryString();
+
         return view('reports.index', compact('reports'));
     }
 
     public function create()
     {
-        $bins = \App\Models\Bin::active()->get();
+        $bins = Bin::active()->get();
+
         return view('reports.create', compact('bins'));
     }
 
@@ -47,6 +67,7 @@ class ReportController extends Controller
     {
         abort_unless($request->user()->isAdmin() || $report->user_id === $request->user()->id, 403);
         $report->load(['comments.user', 'bin', 'user']);
+
         return view('reports.show', compact('report'));
     }
 
@@ -84,6 +105,7 @@ class ReportController extends Controller
         abort_unless($request->user()->isAdmin(), 403);
 
         $report->delete();
+
         return redirect()->route('reports.index')->with('success', 'Report deleted');
     }
 }

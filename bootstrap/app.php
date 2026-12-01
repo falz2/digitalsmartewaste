@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\SetLocale;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,8 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
 
+        $middleware->web(append: [SetLocale::class]);
         $middleware->validateCsrfTokens(except: [
             'api/iot/*',
+            'api/reports/offline',
+            'api/weather/alerts',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -12,7 +12,7 @@
 
         <div>
             <label for="email" class="input-label">Email address</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required autofocus class="input-field @error('email') input-error @enderror">
+            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required class="input-field @error('email') input-error @enderror">
             @error('email')<p class="error-text">{{ $message }}</p>@enderror
         </div>
 

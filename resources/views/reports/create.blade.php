@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'New Report')
+@section('title', __('features.new_community_report'))
 
 @section('content')
 
@@ -68,7 +68,7 @@
             <div class="flex justify-end gap-3 mt-6 pt-4 border-t">
                 <a href="{{ route('reports.index') }}" class="btn-secondary">Cancel</a>
                 <button type="submit" class="btn-primary">
-                    <i class="fas fa-paper-plane mr-2"></i> Submit Report
+                    <i class="fas fa-paper-plane mr-2"></i> Submit Community Report
                 </button>
             </div>
         </form>

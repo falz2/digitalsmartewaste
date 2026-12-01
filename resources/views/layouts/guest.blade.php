@@ -11,6 +11,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen font-sans text-gray-900 antialiased">
+    <a href="#auth-content" class="skip-link">Skip to sign-in form</a>
     <div class="min-h-screen lg:grid lg:grid-cols-[minmax(340px,0.9fr)_1.1fr]">
         <aside class="auth-grid relative flex min-h-[190px] flex-col justify-between overflow-hidden px-6 py-7 text-white sm:px-10 lg:min-h-screen lg:px-14 lg:py-12">
             <a href="{{ route('login') }}" class="relative z-10 inline-flex w-fit items-center gap-3" aria-label="Neighbourhood Waste sign in">
@@ -35,7 +36,7 @@
             <p class="relative z-10 mt-8 text-xs text-white/50">NEIGHBOURHOOD WASTE <span class="px-2">/</span> KAMPALA</p>
         </aside>
 
-        <main class="flex min-h-[calc(100vh-190px)] items-center justify-center px-5 py-8 sm:px-10 lg:min-h-screen lg:px-16">
+        <main id="auth-content" tabindex="-1" class="flex min-h-[calc(100vh-190px)] items-center justify-center px-5 py-8 sm:px-10 lg:min-h-screen lg:px-16">
             <div class="w-full max-w-md page-enter">
                 <div class="mb-8 flex items-center justify-between gap-4">
                     <span class="text-xs font-bold uppercase tracking-[0.16em] text-gray-500">Secure access</span>
@@ -43,6 +44,7 @@
                         {{ request()->routeIs('register') ? 'Sign in' : 'Create account' }}
                     </a>
                 </div>
+                <x-validation-summary />
                 {{ $slot }}
                 <p class="mt-8 text-center text-xs text-gray-400">Kampala, Uganda <span class="px-1">·</span> {{ now()->format('Y') }}</p>
             </div>

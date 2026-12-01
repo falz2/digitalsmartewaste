@@ -22,8 +22,17 @@ class CollectionRoutePlanner
         while ($remaining !== []) {
             $nearestIndex = null;
             $nearestDistance = null;
+            $highestFloodRisk = max(array_map(
+                fn ($bin) => (int) ($bin->current_flood_risk_score ?? $bin->flood_risk_score ?? 0),
+                $remaining,
+            ));
 
             foreach ($remaining as $index => $bin) {
+                if ($highestFloodRisk > 0
+                    && (int) ($bin->current_flood_risk_score ?? $bin->flood_risk_score ?? 0) < $highestFloodRisk) {
+                    continue;
+                }
+
                 $distance = $this->distance(
                     $latitude,
                     $longitude,

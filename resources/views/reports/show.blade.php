@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', Auth::user()->isResident() ? 'My service request' : 'Report Details')
+@section('title', Auth::user()->isResident() ? __('features.my_reports') : __('features.community_reports'))
 
 @section('content')
 
@@ -28,9 +28,12 @@
 
         <div class="space-y-4">
             <div>
-                <p class="text-sm font-medium text-gray-500">{{ Auth::user()->isResident() ? 'Submitted by you' : 'Reported by' }}</p>
+                <p class="text-sm font-medium text-gray-500">{{ Auth::user()->isResident() ? 'Submitted by you' : 'Reported by / channel' }}</p>
                 <p class="text-gray-800">{{ $report->user->name ?? 'Unknown' }}</p>
                 <p class="text-sm text-gray-500">{{ $report->user->phone ?? '' }}</p>
+                @if (Auth::user()->isAdmin() && ! $report->user_id)
+                    <p class="text-sm text-gray-500">{{ strtoupper($report->source) }} · {{ $report->reporter_phone ?? 'Phone not supplied' }}</p>
+                @endif
             </div>
 
             @if($report->bin)

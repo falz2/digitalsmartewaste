@@ -1,11 +1,13 @@
 <?php
 
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BinController;
+use App\Http\Controllers\CollectionController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IotController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\OperationsController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TruckController;
-use App\Http\Controllers\CollectionController;
-use App\Http\Controllers\IotController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -14,11 +16,44 @@ Route::get('/', function () {
 
 require __DIR__.'/auth.php';
 
+Route::get('/language/{locale}', [LocaleController::class, 'update'])->name('language.update');
+Route::get('/transparency', [OperationsController::class, 'transparency'])->name('transparency');
+Route::get('/api/transparency', [OperationsController::class, 'transparencyApi'])->name('api.transparency');
+Route::get('/pickers/register', [OperationsController::class, 'registerPicker'])->name('pickers.register');
+Route::post('/pickers/register', [OperationsController::class, 'storePicker'])
+    ->middleware('throttle:5,1')
+    ->name('pickers.store');
+Route::get('/collections/proof/{token}', [CollectionController::class, 'proof'])
+    ->whereAlphaNumeric('token')
+    ->name('collections.proof');
+Route::post('/collections/proof/{token}', [CollectionController::class, 'verifyProof'])
+    ->whereAlphaNumeric('token')
+    ->middleware('throttle:10,1')
+    ->name('collections.proof.verify');
+Route::post('/api/reports/offline', [OperationsController::class, 'offlineReport'])
+    ->middleware('throttle:10,1')
+    ->name('api.reports.offline');
+Route::post('/api/weather/alerts', [OperationsController::class, 'storeWeatherAlert'])
+    ->middleware('throttle:30,1')
+    ->name('api.weather.alerts');
+
 Route::post('/api/iot/update', [IotController::class, 'update'])->name('iot.update');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/map', [DashboardController::class, 'map'])->name('map');
+    Route::get('/api/illegal-dumping-heatmap', [OperationsController::class, 'illegalDumpingHeatmap'])
+        ->middleware('role:admin')
+        ->name('api.illegal-dumping-heatmap');
+    Route::get('/api/contractor-scorecards', [OperationsController::class, 'scorecards'])
+        ->middleware('role:admin')
+        ->name('api.contractor-scorecards');
+    Route::get('/pickers', [OperationsController::class, 'pickerIndex'])
+        ->middleware('role:admin')
+        ->name('pickers.index');
+    Route::patch('/pickers/{wastePicker}/status', [OperationsController::class, 'updatePickerStatus'])
+        ->middleware('role:admin')
+        ->name('pickers.status');
     Route::patch('trucks/{truck}/location', [TruckController::class, 'updateLocation'])
         ->middleware('role:admin,collector')
         ->name('trucks.location');

@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Assign Collection')
+@section('title', __('features.schedule_pickup'))
 
 @section('content')
 

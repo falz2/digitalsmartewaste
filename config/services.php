@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'weather' => [
+        'ingest_token' => env('WEATHER_INGEST_TOKEN'),
+    ],
+
 ];

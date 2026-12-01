@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Collection Details')
+@section('title', __('features.pickup_details'))
 
 @section('content')
 
@@ -44,6 +44,35 @@
                 </p>
             </div>
         </div>
+
+        @if ($collection->proof_token)
+            <section class="mt-6 rounded-xl border border-primary-100 bg-primary-50 p-5">
+                <div class="flex flex-wrap items-center gap-5">
+                    <div id="collection-proof-qr" class="rounded-lg bg-white p-2" aria-label="QR proof-of-collection"></div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="font-bold text-gray-900">{{ __('features.qr_collection_proof') }}</h3>
+                        <p class="mt-1 text-sm text-gray-600">{{ __('features.scan_after_pickup') }}</p>
+                        @if ($collection->proof_verified_at)
+                            <p class="mt-2 text-sm font-semibold text-green-700">{{ __('features.verified_at') }} {{ $collection->proof_verified_at->format('M j, Y g:i A') }}</p>
+                        @else
+                            <a class="mt-2 inline-flex text-sm font-semibold text-primary-700" href="{{ route('collections.proof', $collection->proof_token) }}">{{ __('features.open_verification_page') }}</a>
+                        @endif
+                    </div>
+                </div>
+            </section>
+            @push('scripts')
+                <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+                <script>
+                    if (window.QRCode) {
+                        new QRCode(document.getElementById('collection-proof-qr'), {
+                            text: @json(route('collections.proof', $collection->proof_token)),
+                            width: 128,
+                            height: 128,
+                        });
+                    }
+                </script>
+            @endpush
+        @endif
 
         <div class="flex justify-end gap-3 mt-6 pt-4 border-t">
             <a href="{{ route('collections.index') }}" class="btn-secondary">Back</a>

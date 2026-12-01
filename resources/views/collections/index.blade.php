@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Collections')
+@section('title', __('features.pickup_operations'))
 
 @section('content')
 
@@ -13,6 +13,17 @@
     @endif
 </div>
 
+<form method="GET" action="{{ route('collections.index') }}" class="card mb-5 flex flex-col gap-3 sm:flex-row">
+    <input type="search" name="q" value="{{ request('q') }}" placeholder="Search bin, area, or vehicle" class="input-field flex-1" aria-label="Search pickup missions">
+    <select name="status" class="input-field sm:max-w-52" aria-label="Filter by pickup status">
+        <option value="">All pickup statuses</option>
+        @foreach (['assigned', 'in_progress', 'completed'] as $status)
+            <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst(str_replace('_', ' ', $status)) }}</option>
+        @endforeach
+    </select>
+    <button class="btn-primary">Filter pickups</button>
+</form>
+
 <div class="card">
     <div class="overflow-x-auto">
         <table class="w-full">
@@ -21,7 +32,7 @@
                     <th class="py-3 px-4">Bin</th>
                     <th class="py-3 px-4">Truck</th>
                     <th class="py-3 px-4">Collector</th>
-                    <th class="py-3 px-4">Assigned</th>
+                    <th class="py-3 px-4">Pickup schedule</th>
                     <th class="py-3 px-4">Status</th>
                     <th class="py-3 px-4 text-right">Actions</th>
                 </tr>
@@ -36,7 +47,7 @@
                         <td class="py-3 px-4 text-gray-600">{{ $collection->truck->plate_number ?? 'N/A' }}</td>
                         <td class="py-3 px-4 text-gray-600">{{ $collection->collector->name ?? 'Unassigned' }}</td>
                         <td class="py-3 px-4 text-sm text-gray-500">
-                            {{ $collection->created_at->format('M d, Y') }}
+                            {{ $collection->scheduled_at?->format('M d, Y g:i A') ?? $collection->created_at->format('M d, Y') }}
                         </td>
                         <td class="py-3 px-4">
                             @php
@@ -47,6 +58,9 @@
                                 };
                             @endphp
                             <span class="badge {{ $badgeClass }}">{{ str_replace('_', ' ', $collection->status) }}</span>
+                            @if ($collection->proof_verified_at)
+                                <span class="ml-1 badge-success">Proof verified</span>
+                            @endif
                         </td>
                         <td class="py-3 px-4 text-right">
                             <div class="flex justify-end items-center gap-2">
@@ -60,7 +74,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <button class="btn-success text-sm">
-                                            <i class="fas fa-check"></i> Complete
+                                            <i class="fas fa-check"></i> Complete pickup
                                         </button>
                                     </form>
                                 @endif

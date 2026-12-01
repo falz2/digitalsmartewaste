@@ -10,7 +10,7 @@
 
         <div>
             <label for="name" class="input-label">Full name</label>
-            <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required autofocus class="input-field @error('name') input-error @enderror">
+            <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required class="input-field @error('name') input-error @enderror">
             @error('name')<p class="error-text">{{ $message }}</p>@enderror
         </div>
 

@@ -11,7 +11,7 @@ class Report extends Model
 
     protected $fillable = [
         'user_id', 'bin_id', 'type', 'description',
-        'latitude', 'longitude', 'photo', 'status'
+        'latitude', 'longitude', 'photo', 'status', 'reporter_phone', 'source',
     ];
 
     public function user()

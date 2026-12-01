@@ -3,20 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bin;
+use App\Models\Collection;
 use App\Models\Report;
 use App\Models\Truck;
-use App\Models\Collection;
+use App\Models\WeatherAlert;
 use App\Services\CollectionRoutePlanner;
+use App\Services\ContractorScorecardService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, CollectionRoutePlanner $routePlanner)
-    {
+    public function index(
+        Request $request,
+        CollectionRoutePlanner $routePlanner,
+        ContractorScorecardService $scorecardService,
+    ) {
         $user = $request->user();
 
         if ($user->isAdmin()) {
-            return $this->adminDashboard($routePlanner);
+            return $this->adminDashboard($routePlanner, $scorecardService);
         }
 
         if ($user->isCollector()) {
@@ -54,12 +59,15 @@ class DashboardController extends Controller
             ->orderBy('scheduled_at')
             ->take(5)
             ->get();
+        $weatherAlerts = WeatherAlert::active()->latest()->take(3)->get();
 
-        return view('dashboard', compact('recentReports', 'scheduledCollections', 'stats') + ['role' => 'resident']);
+        return view('dashboard', compact('recentReports', 'scheduledCollections', 'stats', 'weatherAlerts') + ['role' => 'resident']);
     }
 
-    private function adminDashboard(CollectionRoutePlanner $routePlanner)
-    {
+    private function adminDashboard(
+        CollectionRoutePlanner $routePlanner,
+        ContractorScorecardService $scorecardService,
+    ) {
         $stats = [
             'total_bins' => Bin::active()->count(),
             'full_bins' => Bin::active()->full()->count(),
@@ -76,19 +84,44 @@ class DashboardController extends Controller
         );
         $fullBins = Bin::active()->full()->latest()->take(5)->get();
         $recentReports = Report::with('user', 'bin')->latest()->take(5)->get();
+        $predictiveBins = Bin::active()->get()->filter(fn (Bin $bin) => $bin->is_predicted_full)->take(5);
+        $weatherAlerts = WeatherAlert::active()->latest()->take(5)->get();
+        $contractorScorecards = $scorecardService->scores();
 
-        return view('dashboard', compact('stats', 'fullBins', 'recentReports', 'routePlan') + ['role' => 'admin']);
+        return view('dashboard', compact(
+            'stats',
+            'fullBins',
+            'recentReports',
+            'routePlan',
+            'predictiveBins',
+            'weatherAlerts',
+            'contractorScorecards',
+        ) + ['role' => 'admin']);
     }
 
     public function map()
     {
-        $bins = Bin::active()->get();
-        $reports = Report::where('status', '!=', 'resolved')->get();
+        $bins = Bin::active()->get()->map(fn (Bin $bin) => $bin->only(
+            'bin_code',
+            'location_name',
+            'latitude',
+            'longitude',
+            'fill_level',
+            'fill_rate_per_day',
+            'status',
+        ) + ['current_flood_risk_score' => $bin->current_flood_risk_score]);
+        $reports = Report::where('status', '!=', 'resolved')
+            ->get(['id', 'type', 'status', 'latitude', 'longitude']);
+        $illegalDumpingReports = Report::where('type', 'illegal_dumping')
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->get(['id', 'latitude', 'longitude', 'status', 'created_at']);
         $trucks = Truck::query()
             ->select('id', 'plate_number', 'latitude', 'longitude', 'location_updated_at')
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->get();
-        return view('map', compact('bins', 'reports', 'trucks'));
+
+        return view('map', compact('bins', 'reports', 'trucks', 'illegalDumpingReports'));
     }
 }

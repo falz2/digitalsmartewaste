@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Live Map')
+@section('title', __('features.service_map'))
 
 @section('content')
 
@@ -20,6 +20,9 @@
         </span>
         <span class="flex items-center gap-2">
             <i class="fas fa-truck text-primary-700"></i> Fleet location
+        </span>
+        <span class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full border-2 border-red-500 bg-red-200/70"></span> Illegal dumping hotspot
         </span>
     </div>
 </div>
@@ -42,26 +45,41 @@
     var bins = @json($bins);
     var reports = @json($reports);
     var trucks = @json($trucks);
+    var illegalDumpingReports = @json($illegalDumpingReports);
+
+    function popupContent(title, rows) {
+        var content = document.createElement('div');
+        var heading = document.createElement('strong');
+        heading.textContent = title;
+        content.appendChild(heading);
+
+        rows.forEach(function(row) {
+            var line = document.createElement('div');
+            line.textContent = `${row[0]}: ${row[1]}`;
+            content.appendChild(line);
+        });
+
+        return content;
+    }
 
     bins.forEach(function(bin) {
         var color = bin.fill_level >= 80 ? '#ef4444' : (bin.fill_level >= 50 ? '#f59e0b' : '#22c55e');
+        var floodRisk = Number(bin.current_flood_risk_score || 0);
 
         L.circleMarker([bin.latitude, bin.longitude], {
             radius: 12,
             fillColor: color,
-            color: '#fff',
-            weight: 3,
+            color: floodRisk >= 60 ? '#7f1d1d' : '#fff',
+            weight: floodRisk > 0 ? 4 : 3,
             opacity: 1,
             fillOpacity: 0.85
-        }).addTo(map).bindPopup(`
-            <div style="font-family: sans-serif;">
-                <strong style="font-size: 14px;">${bin.bin_code}</strong><br>
-                <span style="color: #666;">${bin.location_name}</span><br>
-                <hr style="margin: 6px 0;">
-                Fill Level: <strong>${bin.fill_level}%</strong><br>
-                Status: ${bin.status}
-            </div>
-        `);
+        }).addTo(map).bindPopup(popupContent(bin.bin_code, [
+            ['Area', bin.location_name],
+            ['Fill level', `${bin.fill_level}%`],
+            ['24h forecast', `${Math.min(100, Math.round(Number(bin.fill_level) + Number(bin.fill_rate_per_day || 0)))}%`],
+            ['Flood risk', `${floodRisk}%`],
+            ['Status', bin.status],
+        ]));
     });
 
     reports.forEach(function(report) {
@@ -73,14 +91,23 @@
                     iconSize: [30, 30],
                     iconAnchor: [15, 15]
                 })
-            }).addTo(map).bindPopup(`
-                <div style="font-family: sans-serif;">
-                    <strong>Citizen Report</strong><br>
-                    Type: ${report.type.replace('_', ' ')}<br>
-                    Status: ${report.status}
-                </div>
-            `);
+            }).addTo(map).bindPopup(popupContent('Community report', [
+                ['Type', report.type.replace('_', ' ')],
+                ['Status', report.status],
+            ]));
         }
+    });
+
+    illegalDumpingReports.forEach(function(report) {
+        L.circle([report.latitude, report.longitude], {
+            radius: 180,
+            color: '#b91c1c',
+            weight: 1,
+            fillColor: '#ef4444',
+            fillOpacity: 0.18
+        }).addTo(map).bindPopup(
+            `Illegal dumping report<br>Status: ${report.status}`
+        );
     });
 
     trucks.forEach(function(truck) {

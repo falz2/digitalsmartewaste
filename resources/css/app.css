@@ -25,6 +25,20 @@
     @apply bg-[#f5f2ec] font-sans antialiased text-[#253044];
   }
 
+  :where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 3px solid #b65334;
+    outline-offset: 3px;
+  }
+
+  :where(button, input, select, textarea):disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  :where(button, a) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -192,6 +206,14 @@
 
   .page-enter {
     animation: page-enter 320ms ease-out both;
+  }
+
+  .skip-link {
+    @apply fixed left-4 top-4 z-[100] -translate-y-24 rounded-xl bg-white px-4 py-3 font-semibold text-gray-950 shadow-lg transition-transform;
+  }
+
+  .skip-link:focus {
+    @apply translate-y-0;
   }
 
   .auth-grid {

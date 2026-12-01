@@ -1,12 +1,12 @@
 @extends('layouts.dashboard')
 
-@section('title', $role === 'resident' ? 'My waste service' : 'Dashboard')
+@section('title', $role === 'resident' ? __('features.my_service') : __('features.operations_overview'))
 
 @section('content')
 
 <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
     <div>
-        <h2 class="text-2xl font-bold text-gray-950 sm:text-3xl">{{ $role === 'admin' ? 'Kampala operations' : ($role === 'collector' ? 'Assigned pickups' : 'Your neighbourhood service') }}</h2>
+        <h2 class="text-2xl font-bold text-gray-950 sm:text-3xl">{{ $role === 'admin' ? __('features.kampala_operations') : ($role === 'collector' ? __('features.collector_workspace') : __('features.my_service')) }}</h2>
         <p class="mt-1 text-sm text-gray-500">{{ $role === 'resident' ? 'Hello, '.Auth::user()->name.'. Collection updates and service requests, all in one place.' : Auth::user()->name.' · '.now()->format('M j, Y') }}</p>
     </div>
     @if ($role === 'resident')
@@ -15,7 +15,11 @@
             <a href="{{ route('map') }}" class="btn-secondary shrink-0"><i class="fas fa-map-location-dot mr-2" aria-hidden="true"></i>View collection map</a>
         </div>
     @elseif ($role === 'admin')
-        <a href="{{ route('collections.create') }}" class="btn-primary shrink-0"><i class="fas fa-route mr-2" aria-hidden="true"></i>Assign a pickup</a>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('collections.create') }}" class="btn-primary shrink-0"><i class="fas fa-route mr-2" aria-hidden="true"></i>Assign a pickup</a>
+            <a href="{{ route('transparency') }}" class="btn-secondary shrink-0"><i class="fas fa-chart-line mr-2" aria-hidden="true"></i>{{ __('features.public_transparency') }}</a>
+            <a href="{{ route('pickers.index') }}" class="btn-secondary shrink-0"><i class="fas fa-people-carry-box mr-2" aria-hidden="true"></i>{{ __('features.picker_registrations') }}</a>
+        </div>
     @endif
 </div>
 
@@ -58,7 +62,12 @@
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-800">{{ $index + 1 }}</span>
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-sm font-semibold text-gray-800">{{ $stop['bin']->location_name }}</span>
-                            <span class="mt-0.5 block text-xs text-gray-500">{{ $stop['bin']->bin_code }} · {{ $stop['bin']->fill_level }}% full</span>
+                            <span class="mt-0.5 block text-xs text-gray-500">
+                                {{ $stop['bin']->bin_code }} · {{ $stop['bin']->fill_level }}% full
+                                @if ($stop['bin']->current_flood_risk_score > 0)
+                                    · <span class="font-semibold text-red-700">{{ __('features.flood_risk') }} {{ $stop['bin']->current_flood_risk_score }}%</span>
+                                @endif
+                            </span>
                         </span>
                         <span class="shrink-0 text-xs font-semibold text-gray-500">{{ number_format($stop['distance_km'], 1) }} km</span>
                     </li>
@@ -106,6 +115,77 @@
             </div>
         </section>
     </div>
+
+    <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <section class="card">
+            <div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-4">
+                <div>
+                    <h3 class="font-bold text-gray-950">{{ __('features.predictive_fill_flags') }}</h3>
+                    <p class="mt-1 text-xs text-gray-500">{{ __('features.predictive_description') }}</p>
+                </div>
+                <span class="badge-warning">{{ $predictiveBins->count() }} {{ __('features.flagged') }}</span>
+            </div>
+            <div class="divide-y divide-gray-100">
+                @forelse ($predictiveBins as $bin)
+                    <div class="flex items-center justify-between gap-4 py-3">
+                        <span class="min-w-0">
+                            <span class="block font-semibold text-gray-800">{{ $bin->bin_code }} · {{ $bin->location_name }}</span>
+                            <span class="mt-1 block text-xs text-gray-500">{{ $bin->fill_level }}% now · {{ $bin->predicted_fill_level }}% forecast</span>
+                        </span>
+                        <span class="badge-danger shrink-0">{{ __('features.flood_risk') }} {{ $bin->current_flood_risk_score }}%</span>
+                    </div>
+                @empty
+                    <p class="py-5 text-sm text-gray-400">No bins are forecast to cross the threshold in the next 24 hours.</p>
+                @endforelse
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-4">
+                <div>
+                    <h3 class="font-bold text-gray-950">{{ __('features.weather_triggered_alerts') }}</h3>
+                    <p class="mt-1 text-xs text-gray-500">{{ __('features.provider_alerts_description') }}</p>
+                </div>
+                <span class="badge-info">{{ $weatherAlerts->count() }} {{ __('features.active') }}</span>
+            </div>
+            <div class="divide-y divide-gray-100">
+                @forelse ($weatherAlerts as $alert)
+                    <div class="flex items-start justify-between gap-4 py-3">
+                        <span>
+                            <span class="block font-semibold text-gray-800">{{ $alert->area_name }} · {{ ucfirst($alert->severity) }}</span>
+                            <span class="mt-1 block text-xs text-gray-500">{{ number_format($alert->rainfall_mm, 1) }} mm rainfall · expires {{ $alert->valid_until->diffForHumans() }}</span>
+                        </span>
+                        <span class="badge-warning shrink-0">{{ $alert->radius_km }} km radius</span>
+                    </div>
+                @empty
+                    <p class="py-5 text-sm text-gray-400">No active weather alerts.</p>
+                @endforelse
+            </div>
+        </section>
+
+        <section class="card xl:col-span-2">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                <div>
+                    <h3 class="font-bold text-gray-950">{{ __('features.contractor_scorecards') }}</h3>
+                    <p class="mt-1 text-xs text-gray-500">{{ __('features.scorecard_weights') }}</p>
+                </div>
+                <a href="{{ route('api.contractor-scorecards') }}" class="text-sm font-semibold text-primary-700 hover:text-primary-900">{{ __('features.scorecard_api') }}</a>
+            </div>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                @forelse ($contractorScorecards as $scorecard)
+                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="font-semibold text-gray-900">{{ $scorecard['name'] }}</span>
+                            <span class="rounded-lg bg-primary-100 px-2.5 py-1 text-sm font-bold text-primary-800">{{ $scorecard['score'] }}/100</span>
+                        </div>
+                        <p class="mt-2 text-xs text-gray-500">{{ $scorecard['completed'] }} completed / {{ $scorecard['assigned'] }} assigned · {{ $scorecard['verified'] }} QR verified</p>
+                    </div>
+                @empty
+                    <p class="py-4 text-sm text-gray-400">No contractors are registered yet.</p>
+                @endforelse
+            </div>
+        </section>
+    </div>
 @elseif ($role === 'collector')
     <div class="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="stat-card border-l-4 border-l-[#e4ad37]"><p class="text-sm text-gray-500">Active pickups</p><p class="mt-2 text-3xl font-bold text-gray-950">{{ $stats['active_collections'] }}</p></div>
@@ -138,6 +218,16 @@
         <a href="{{ route('collections.index') }}" class="mt-4 inline-flex text-sm font-semibold text-primary-700 hover:text-primary-900">View pickup history <i class="fas fa-arrow-right ml-2 mt-0.5" aria-hidden="true"></i></a>
     </section>
 @else
+    @if ($weatherAlerts->isNotEmpty())
+        <section class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5" role="status">
+            <h3 class="font-bold text-amber-950">{{ __('features.weather_triggered_alerts') }}</h3>
+            <div class="mt-3 space-y-2">
+                @foreach ($weatherAlerts as $alert)
+                    <p class="text-sm text-amber-900"><strong>{{ $alert->area_name }} · {{ ucfirst($alert->severity) }}</strong> — {{ number_format($alert->rainfall_mm, 1) }} mm {{ __('features.expires') }} {{ $alert->valid_until->diffForHumans() }}</p>
+                @endforeach
+            </div>
+        </section>
+    @endif
     <section id="collection-notifications" class="mb-6 overflow-hidden rounded-2xl bg-[#20283a] text-white shadow-lg">
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 px-5 py-5 sm:px-7">
             <div>

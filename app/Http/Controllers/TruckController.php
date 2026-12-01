@@ -30,9 +30,24 @@ class TruckController extends Controller
         ]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $trucks = Truck::with('collections')->latest()->paginate(10);
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'status' => 'nullable|in:available,on_route,maintenance',
+        ]);
+        $query = Truck::with('collections')->latest();
+        if (! empty($filters['q'])) {
+            $query->where(fn ($trucks) => $trucks
+                ->where('plate_number', 'like', '%'.$filters['q'].'%')
+                ->orWhere('driver_name', 'like', '%'.$filters['q'].'%'));
+        }
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        $trucks = $query->paginate(10)->withQueryString();
+
         return view('trucks.index', compact('trucks'));
     }
 
@@ -63,7 +78,7 @@ class TruckController extends Controller
     public function update(Request $request, Truck $truck)
     {
         $validated = $request->validate([
-            'plate_number' => 'required|unique:trucks,plate_number,' . $truck->id,
+            'plate_number' => 'required|unique:trucks,plate_number,'.$truck->id,
             'driver_name' => 'required',
             'driver_phone' => 'required',
             'capacity' => 'integer|min:1',
@@ -78,6 +93,7 @@ class TruckController extends Controller
     public function destroy(Truck $truck)
     {
         $truck->delete();
+
         return redirect()->route('trucks.index')->with('success', 'Truck deleted');
     }
 }

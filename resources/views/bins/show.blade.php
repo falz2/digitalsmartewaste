@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Bin Details')
+@section('title', __('features.smart_bin_profile'))
 
 @section('content')
 
@@ -29,6 +29,20 @@
                 <p class="text-lg font-bold">{{ $bin->fill_level }}%</p>
             </div>
             <div>
+                <p class="text-sm text-gray-500">24-hour fill forecast</p>
+                <p class="text-lg font-bold {{ $bin->is_predicted_full ? 'text-red-700' : '' }}">{{ $bin->predicted_fill_level }}%</p>
+                @if ($bin->is_predicted_full)
+                    <p class="text-xs text-red-600">Expected to cross the 80% service threshold</p>
+                @endif
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Current flood risk</p>
+                <p class="text-lg font-bold">{{ $bin->current_flood_risk_score }}%</p>
+                @if ($bin->flood_risk_expires_at && $bin->current_flood_risk_score > 0)
+                    <p class="text-xs text-gray-500">Until {{ $bin->flood_risk_expires_at->format('M j, g:i A') }}</p>
+                @endif
+            </div>
+            <div>
                 <p class="text-sm text-gray-500">Active</p>
                 <p class="text-lg font-bold">{{ $bin->is_active ? 'Yes' : 'No' }}</p>
             </div>
@@ -53,7 +67,7 @@
     <div class="card">
         <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
             <i class="fas fa-flag text-blue-500"></i>
-            Reports for this Bin
+            Community reports for this bin
         </h3>
         @forelse ($bin->reports as $report)
             <div class="border-b py-3 flex justify-between items-center gap-4">
@@ -73,7 +87,7 @@
     <div class="card">
         <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
             <i class="fas fa-clipboard-list text-green-500"></i>
-            Collection History
+            Pickup history
         </h3>
         @forelse ($bin->collections as $collection)
             <div class="border-b py-3 flex justify-between items-center gap-4">

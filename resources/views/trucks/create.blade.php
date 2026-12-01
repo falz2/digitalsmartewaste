@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Add Truck')
+@section('title', __('features.register_vehicle'))
 
 @section('content')
 

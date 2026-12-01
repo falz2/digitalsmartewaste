@@ -14,8 +14,9 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
+    <body class="min-h-screen bg-[#f5f2ec] font-sans antialiased text-[#253044]">
+        <a href="#main-content" class="skip-link">Skip to main content</a>
+        <div class="min-h-screen bg-[#f5f2ec]">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
@@ -28,7 +29,8 @@
             @endisset
 
             <!-- Page Content -->
-            <main>
+            <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+                <x-validation-summary />
                 {{ $slot }}
             </main>
         </div>
