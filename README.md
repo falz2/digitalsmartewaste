@@ -73,6 +73,10 @@ Sensor readings update each bin's observed fill rate. The app uses that rate to 
 
 The public page at `/transparency` and JSON endpoint at `GET /api/transparency` report service totals, recent completed collections, illegal-dumping counts by area and active weather alerts. Reporter phone numbers, exact report coordinates and QR proof tokens are not exposed.
 
+### CleanKampala public pages
+
+The public homepage, project overview and contact page are available at `/`, `/about` and `/contact`. The homepage links residents to the existing sign-in-protected report form and links everyone to the live transparency dashboard. Contact form messages are sent through the configured Laravel mailer to `CLEAN_KAMPALA_CONTACT_EMAIL` (defaults to `cleankampala@mubs.ac.ug`). Configure a production mail transport in `.env`; the local example uses the log mailer.
+
 ### Multi-language support
 
 The language switcher supports English, Luganda and Kiswahili. Visitors' choices are saved in their session; signed-in users also have their preferred language saved to their account.

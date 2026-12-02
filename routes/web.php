@@ -6,13 +6,17 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IotController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OperationsController;
+use App\Http\Controllers\PublicPagesController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TruckController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+Route::get('/', [PublicPagesController::class, 'home'])->name('home');
+Route::get('/about', [PublicPagesController::class, 'about'])->name('about');
+Route::get('/contact', [PublicPagesController::class, 'contact'])->name('contact');
+Route::post('/contact', [PublicPagesController::class, 'sendContact'])
+    ->middleware('throttle:5,1')
+    ->name('contact.send');
 
 require __DIR__.'/auth.php';
 

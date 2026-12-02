@@ -39,4 +39,8 @@ return [
         'ingest_token' => env('WEATHER_INGEST_TOKEN'),
     ],
 
+    'clean_kampala' => [
+        'contact_email' => env('CLEAN_KAMPALA_CONTACT_EMAIL', 'cleankampala@mubs.ac.ug'),
+    ],
+
 ];
